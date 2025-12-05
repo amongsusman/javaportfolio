@@ -15,8 +15,8 @@ public class Portfolio {
         while (Arrays.equals(robotPos, goalPos)) {
             goalPos = generateRandomPosition();
         }
-        grid[robotPos[0]][robotPos[1]] = 'X';
-        grid[robotPos[0]][robotPos[1]] = 'G';
+        grid[robotPos[0]][robotPos[1]] = 'O';
+        grid[goalPos[0]][goalPos[1]] = 'G';
         System.out.println("See instructions? (Y/N)");
         char ans = sc.next().charAt(0);
         if (ans == 'Y') {
@@ -24,24 +24,35 @@ public class Portfolio {
         }
         printGrid(grid);
         String funcResp = sc.next();
+        int moves = 0;
         while (!funcResp.equals("!")) {
+            moves++;
             switch (funcResp.charAt(0)) {
-                case 'l' -> moveLeft(grid, (int) funcResp.charAt(5), robotPos[0], robotPos[1]);
-                case 'r' -> moveRight(grid, (int) funcResp.charAt(6), robotPos[0], robotPos[1]);
-                case 'u' -> moveUp(grid, (int) funcResp.charAt(3), robotPos[0], robotPos[1]);
-                case 'd' -> moveDown(grid, (int) funcResp.charAt(5), robotPos[0], robotPos[1]);
-                case 'm' -> moveRandom(grid, robotPos[0], robotPos[1]);
-                default -> System.out.println("Invalid move.");
+                case 'l' -> moveLeft(grid, funcResp.charAt(5) - '0', robotPos);
+                case 'r' -> moveRight(grid, funcResp.charAt(6) - '0', robotPos);
+                case 'u' -> moveUp(grid, funcResp.charAt(3) - '0', robotPos);
+                case 'd' -> moveDown(grid, funcResp.charAt(5) - '0', robotPos);
+                case 'm' -> moveRandom(grid, robotPos);
+                default -> {
+                    System.out.println("Invalid move.");
+                }
             }
             if (didPlayerWin(grid)) {
-                
-            }
-            else {
-
+                System.out.println("You won in " + moves + " moves! Resetting locations...");
+                grid[robotPos[0]][robotPos[1]] = 'X';
+                grid[goalPos[0]][goalPos[1]] = 'X';
+                robotPos = generateRandomPosition();
+                goalPos = generateRandomPosition();
+                while (Arrays.equals(robotPos, goalPos)) {
+                    goalPos = generateRandomPosition();
+                }
+                grid[robotPos[0]][robotPos[1]] = 'O';
+                grid[goalPos[0]][goalPos[1]] = 'G';
+                moves = 0;
             }
             printGrid(grid);
+            funcResp = sc.next();
         }
-        
     }
     public static void printInstructions() {
         String instructions = """
@@ -70,46 +81,57 @@ public class Portfolio {
             System.out.println();
         }
     }
-    public static void moveLeft(char[][] gridInput, int n, int i, int j) {
+    public static void moveLeft(char[][] gridInput, int n, int[] robotPos) {
+        int i = robotPos[0], j = robotPos[1];
         if (checkValid(i, j - n)) {
             gridInput[i][j] = 'X';
             gridInput[i][j - n] = 'O';
+            robotPos[0] = i; robotPos[1] = j - n;
         }
         else {
             System.out.println("Invalid move.");
         }
     }
-    public static void moveRight(char[][] gridInput, int n, int i, int j) {
+    public static void moveRight(char[][] gridInput, int n, int[] robotPos) {
+        int i = robotPos[0], j = robotPos[1];
         if (checkValid(i, j + n)) {
             gridInput[i][j] = 'X';
             gridInput[i][j + n] = 'O';
+            robotPos[0] = i; robotPos[1] = j + n;
         }
         else {
             System.out.println("Invalid move.");
         }
     }
-    public static void moveUp(char[][] gridInput, int n, int i, int j) {
+    public static void moveUp(char[][] gridInput, int n, int[] robotPos) {
+        int i = robotPos[0], j = robotPos[1];
+        System.out.println(n);
         if (checkValid(i - n, j)) {
             gridInput[i][j] = 'X';
             gridInput[i - n][j] = 'O';
+            robotPos[0] = i - n; robotPos[1] = j;
         }
         else {
             System.out.println("Invalid move.");
         }
     }
-    public static void moveDown(char[][] gridInput, int n, int i, int j) {
+    public static void moveDown(char[][] gridInput, int n, int[] robotPos) {
+        int i = robotPos[0], j = robotPos[1];
         if (checkValid(i + n, j)) {
             gridInput[i][j] = 'X';
             gridInput[i + n][j] = 'O';
+            robotPos[0] = i + n; robotPos[1] = j;
         }
         else {
             System.out.println("Invalid move.");
         }
     }
-    public static void moveRandom(char[][] gridInput, int i, int j) {
+    public static void moveRandom(char[][] gridInput, int[] robotPos) {
+        int i = robotPos[0], j = robotPos[1];
         int[] newPos = generateRandomPosition();
         gridInput[i][j] = 'X';
         gridInput[newPos[0]][newPos[1]] = 'O';
+        robotPos[0] = newPos[0]; robotPos[1] = newPos[1];
     }
     public static boolean checkValid(int i, int j) {
         return ((0 <= i && i < 5) && (0 <= j && j < 10));
